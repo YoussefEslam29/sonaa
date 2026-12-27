@@ -1,3 +1,4 @@
+import { adminHref } from '@/lib/admin-path';
 import { getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
@@ -21,7 +22,7 @@ async function Content({ params }: Pick<Props, 'params'>) {
   const t = await getTranslations('Admin');
   const category = (await loadCatalog()).categories.find((item) => item.id === id);
   if (!adding && !category) notFound();
-  const back = staff.role === 'manager' ? { href: '/admin/categories', label: t('toList') } : { href: '/admin/more', label: t('back') };
+  const back = staff.role === 'manager' ? { href: adminHref('/categories'), label: t('toList') } : { href: adminHref('/more'), label: t('back') };
 
   return (
     <>

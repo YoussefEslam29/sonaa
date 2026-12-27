@@ -1,3 +1,4 @@
+import { adminHref } from './admin-path';
 import 'server-only';
 import { getLocale } from 'next-intl/server';
 import { headers } from 'next/headers';
@@ -22,6 +23,6 @@ export const getStaff = cache(async (): Promise<Staff | null> => {
 /** For pages. Anyone else lands on the sign-in page, or on their own first screen. */
 export async function requireStaff(role: Role = 'owner'): Promise<Staff> {
   const staff = await getStaff();
-  if (!allowed(staff, role)) return redirect({ href: '/admin', locale: await getLocale() });
+  if (!allowed(staff, role)) return redirect({ href: adminHref(), locale: await getLocale() });
   return staff;
 }

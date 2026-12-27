@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Browser, type Page } from '@playwright/test';
-import { RUN_FILE, type Run } from './run';
+import { ADMIN, RUN_FILE, type Run } from './run';
 
 // One after the other: each step builds on the one before.
 test.describe.configure({ mode: 'serial' });
@@ -10,7 +10,7 @@ const run = () => JSON.parse(readFileSync(RUN_FILE, 'utf8')) as Run;
 const stateOf = (who: keyof Run) => `e2e/.auth/${who}.json`;
 
 async function signIn(page: Page, phone: string, password: string) {
-  await page.goto('/admin');
+  await page.goto(ADMIN);
   await page.getByLabel('رقم الموبايل').fill(phone);
   await page.getByLabel('كلمة السر', { exact: true }).fill(password);
   await page.getByRole('button', { name: 'دخول' }).click();
@@ -46,18 +46,34 @@ const PHOTO = 'https://res.cloudinary.com/test-cloud/image/upload/v1/sonaa/new.j
 test.describe('signed out', () => {
   test('every admin page leads to the sign-in page', async ({ page }) => {
     for (const path of ['sold-out', 'today', 'away', 'more', 'products', 'products/new', 'products/peas', 'categories', 'offers', 'reviews', 'settings']) {
-      await page.goto(`/admin/${path}`);
+      await page.goto(`${ADMIN}/${path}`);
       await expect(page.getByRole('heading', { name: 'دخول المطبخ' }), path).toBeVisible();
-      await expect(page, path).toHaveURL(/\/admin$/);
+      await expect(page, path).toHaveURL(new RegExp(`${ADMIN}$`));
     }
-    await page.goto('/en/admin/products');
+    await page.goto(`/en${ADMIN}/products`);
     await expect(page.getByRole('heading', { name: 'Kitchen sign-in' })).toBeVisible();
-    await expect(page).toHaveURL(/\/en\/admin$/);
+    await expect(page).toHaveURL(new RegExp(`/en${ADMIN}$`));
   });
 
   test('a wrong password is refused', async ({ page }) => {
     await signIn(page, run().manager.phone, 'not the password');
     await expect(page.getByRole('alert').filter({ hasText: 'مش مظبوطين' })).toBeVisible();
+  });
+
+  test('the old address does not exist, and public pages never name the new one', async ({ request }) => {
+    for (const path of ['/admin', '/admin/products', '/en/admin', '/ar/admin/products/a.b', '/%61dmin', '/ar/%61dmin/products', '/en/adm%69n/settings', '/%61dmin/products/a.b', '/%61r/admin', '/%2561dmin']) {
+      expect((await request.get(path, { maxRedirects: 0 })).status(), path).toBe(404);
+    }
+    for (const path of ['/', '/en', '/menu', '/robots.txt', '/sitemap.xml']) {
+      expect(await (await request.get(path)).text(), path).not.toContain(ADMIN.slice(1));
+    }
+  });
+
+  test('the language button keeps to the new address', async ({ page }) => {
+    await page.goto(ADMIN);
+    await page.getByRole('link', { name: /^EN/ }).click();
+    await expect(page.getByRole('heading', { name: 'Kitchen sign-in' })).toBeVisible();
+    await expect(page).toHaveURL(new RegExp(`/en${ADMIN}$`));
   });
 
   test('nobody can make an account', async ({ request }) => {
@@ -83,7 +99,7 @@ test('signing in works with the number written any way', async ({ page }) => {
 test('signing out really ends the session', async ({ browser }) => {
   // Her first session was closed above, so the saved cookie is worth nothing now.
   const page = await as(browser, 'owner');
-  await page.goto('/admin/sold-out');
+  await page.goto(`${ADMIN}/sold-out`);
   await expect(page.getByRole('heading', { name: 'دخول المطبخ' })).toBeVisible();
   await signIn(page, run().owner.phone, run().owner.password);
   await expect(page.getByRole('heading', { name: 'أهلاً منى' })).toBeVisible();
@@ -93,7 +109,7 @@ test('signing out really ends the session', async ({ browser }) => {
 test.describe('her phone', () => {
   test('shows three switches and nothing of the manager', async ({ browser }) => {
     const page = await as(browser, 'owner');
-    await page.goto('/admin');
+    await page.goto(ADMIN);
     for (const name of ['خلص', 'أكل النهارده', 'إجازة']) {
       const tile = page.getByRole('main').getByRole('link', { name: new RegExp(`^${name}`) });
       await expect(tile).toBeVisible();
@@ -101,14 +117,14 @@ test.describe('her phone', () => {
     }
     await expect(page.getByRole('navigation', { name: 'أقسام لوحة التحكم' })).toHaveCount(0);
     for (const path of ['products', 'products/peas', 'categories', 'offers', 'reviews', 'settings']) {
-      await page.goto(`/admin/${path}`);
+      await page.goto(`${ADMIN}/${path}`);
       await expect(page.getByRole('heading', { name: 'أهلاً منى' }), path).toBeVisible();
     }
   });
 
   test('marks a dish sold out in two taps, and the site shows it', async ({ browser }) => {
     const page = await as(browser, 'owner');
-    await page.goto('/admin');
+    await page.goto(ADMIN);
     await page.getByRole('link', { name: /^خلص/ }).click();
     const dish = page.getByRole('button', { name: /بسلة وجزر/ });
     await dish.click();
@@ -129,7 +145,7 @@ test.describe('her phone', () => {
 
   test('marks what she cooked today, and it opens the home page', async ({ browser }) => {
     const page = await as(browser, 'owner');
-    await page.goto('/admin/today');
+    await page.goto(`${ADMIN}/today`);
     const dish = page.getByRole('button', { name: /^رقاق/ });
     await dish.click();
     await expect(dish).toHaveAttribute('aria-pressed', 'true');
@@ -151,9 +167,9 @@ test.describe('her phone', () => {
 
   test('a change that cannot be saved goes back and says so', async ({ browser }) => {
     const page = await as(browser, 'owner');
-    await page.goto('/admin/sold-out');
+    await page.goto(`${ADMIN}/sold-out`);
     const dish = page.getByRole('button', { name: /بشاميل/ });
-    await page.route('**/admin/sold-out', (route) => (route.request().method() === 'POST' ? route.abort() : route.continue()));
+    await page.route(`**${ADMIN}/sold-out`, (route) => (route.request().method() === 'POST' ? route.abort() : route.continue()));
     await dish.click();
     await expect(page.getByRole('status').filter({ hasText: 'متحفظش' })).toBeVisible();
     await expect(dish).toHaveAttribute('aria-pressed', 'false');
@@ -161,7 +177,7 @@ test.describe('her phone', () => {
 
   test('pauses orders until a day and opens them again', async ({ browser }) => {
     const page = await as(browser, 'owner');
-    await page.goto('/admin/away');
+    await page.goto(`${ADMIN}/away`);
     await page.getByRole('button', { name: 'وقفي الطلبات' }).click();
     await expect(page.getByText('دي لازم تتكتب')).toBeVisible();
     await page.getByLabel('راجعين يوم إيه؟').fill('2020-01-01');
@@ -171,10 +187,10 @@ test.describe('her phone', () => {
     await page.getByLabel('راجعين يوم إيه؟').fill('2099-12-31');
     await page.getByRole('button', { name: 'وقفي الطلبات' }).click();
     await expect(page.getByText('الخميس 31/12')).toBeVisible();
-    await page.goto('/admin');
+    await page.goto(ADMIN);
     await expect(page.getByText('الطلبات واقفة لحد الخميس 31/12')).toBeVisible();
 
-    await page.goto('/admin/away');
+    await page.goto(`${ADMIN}/away`);
     await page.getByRole('button', { name: 'افتحي الطلبات دلوقتي' }).click();
     await expect(page.getByRole('button', { name: 'وقفي الطلبات' })).toBeVisible();
   });
@@ -188,7 +204,7 @@ test.describe('her phone', () => {
       expect(body.includes('signature')).toBe(true);
       await route.fulfill({ json: { secure_url: PHOTO }, headers: { 'access-control-allow-origin': '*' } });
     });
-    await page.goto('/admin');
+    await page.goto(ADMIN);
     await page.getByRole('link', { name: 'المزيد' }).click();
     await page.getByRole('link', { name: 'ضيف منتج' }).click();
     await page.getByRole('button', { name: 'حفظ' }).click();
@@ -214,7 +230,7 @@ test.describe('her phone', () => {
   test('a photo that fails to upload keeps what was typed', async ({ browser }) => {
     const page = await as(browser, 'owner');
     await page.route('https://api.cloudinary.com/**', (route) => route.abort());
-    await page.goto('/admin/products/new');
+    await page.goto(`${ADMIN}/products/new`);
     await page.getByLabel('اسم المنتج').fill('كيكة');
     await fileBox(page).setInputFiles(await photo(page));
     await expect(page.getByText('الصورة متحملتش')).toBeVisible();
@@ -225,7 +241,7 @@ test.describe('her phone', () => {
 test.describe('the manager', () => {
   test('changes a price and hides a dish', async ({ browser }) => {
     const page = await as(browser, 'manager');
-    await page.goto('/admin/products');
+    await page.goto(`${ADMIN}/products`);
     await page.getByRole('searchbox').fill('ملوخية متفرزة');
     await page.getByRole('link', { name: 'عدّل ملوخية متفرزة' }).click();
     const price = page.getByLabel('السعر بالجنيه');
@@ -239,7 +255,7 @@ test.describe('the manager', () => {
     await page.goto('/p/molokhia');
     await expect(page.getByRole('main')).toContainText('55 ج.م');
 
-    await page.goto('/admin/products');
+    await page.goto(`${ADMIN}/products`);
     await page.getByRole('button', { name: 'اخفي ملوخية متفرزة' }).click();
     await expect(page.getByRole('status').filter({ hasText: 'اتحفظ' })).toBeVisible();
     await page.goto('/p/molokhia');
@@ -248,7 +264,7 @@ test.describe('the manager', () => {
 
   test('a form opened again shows what is stored now, not what it showed before', async ({ browser }) => {
     const page = await as(browser, 'manager');
-    await page.goto('/admin/products');
+    await page.goto(`${ADMIN}/products`);
     await page.getByRole('link', { name: 'عدّل سبانخ' }).click();
     await page.getByText('تفاصيل اختيارية').click();
     await expect(page.getByLabel('مخفي عن الزباين')).not.toBeChecked();
@@ -259,7 +275,7 @@ test.describe('the manager', () => {
     await expect(page.getByLabel('مخفي عن الزباين')).toBeChecked();
 
     // And the form for a new one is empty again after adding.
-    await page.goto('/admin/reviews/new');
+    await page.goto(`${ADMIN}/reviews/new`);
     await page.getByLabel('الاسم الأول').fill('هدى');
     await page.getByLabel('قال إيه؟').fill('تسلم إيديكم');
     await page.getByRole('button', { name: 'حفظ' }).click();
@@ -270,13 +286,13 @@ test.describe('the manager', () => {
 
   test('moves a category up, and one with products cannot be deleted', async ({ browser }) => {
     const page = await as(browser, 'manager');
-    await page.goto('/admin/categories');
+    await page.goto(`${ADMIN}/categories`);
     await page.getByRole('button', { name: 'طلّع جاهز على التسوية' }).click();
     await expect(page.getByRole('main').locator('li').first()).toContainText('جاهز على التسوية');
     await page.goto('/menu');
     await expect(page.getByRole('main').locator('nav a').nth(1)).toHaveText('جاهز على التسوية');
 
-    await page.goto('/admin/categories/ready');
+    await page.goto(`${ADMIN}/categories/ready`);
     await page.getByRole('button', { name: 'مسح' }).click();
     await page.getByRole('button', { name: 'أيوه، امسح' }).click();
     await expect(page.getByRole('status').filter({ hasText: 'القسم فيه منتجات' })).toBeVisible();
@@ -286,7 +302,7 @@ test.describe('the manager', () => {
     const page = await as(browser, 'manager');
     await page.route('https://api.cloudinary.com/**', (route) =>
       route.fulfill({ json: { secure_url: PHOTO }, headers: { 'access-control-allow-origin': '*' } }));
-    await page.goto('/admin/offers/new');
+    await page.goto(`${ADMIN}/offers/new`);
     await page.getByLabel('اسم العرض').fill('عرض الجمعة');
     await page.getByLabel('سعر العرض بالجنيه').fill('200');
     await page.getByRole('button', { name: 'حفظ' }).click();
@@ -305,7 +321,7 @@ test.describe('the manager', () => {
     await form.getByLabel('السعر قبل العرض').fill('250');
     await page.getByRole('button', { name: 'حفظ' }).click();
     await expect(page.getByRole('status').filter({ hasText: 'اتحفظ' })).toBeVisible();
-    await page.goto('/admin/offers');
+    await page.goto(`${ADMIN}/offers`);
     await expect(page.getByRole('link', { name: /عرض الجمعة/ })).toContainText('شغال');
     await page.goto('/');
     await expect(page.getByRole('region', { name: 'عروض سخنة' })).toContainText('عرض الجمعة');
@@ -313,7 +329,7 @@ test.describe('the manager', () => {
 
   test('changes the WhatsApp number and the words everywhere', async ({ browser }) => {
     const page = await as(browser, 'manager');
-    await page.goto('/admin/settings');
+    await page.goto(`${ADMIN}/settings`);
     await page.getByLabel('رقم الواتساب').fill('010 1234 5678');
     await page.getByLabel('لينك جروب الواتساب').fill('');
     await page.getByLabel('عن المطبخ بالعربي').fill('حكاية المطبخ');
@@ -333,7 +349,7 @@ test.describe('the manager', () => {
 test('a review shows only after the client agreed and it is published', async ({ browser }) => {
   const page = await as(browser, 'manager');
   const client = await open(browser);
-  await page.goto('/admin/reviews/new');
+  await page.goto(`${ADMIN}/reviews/new`);
   await page.getByLabel('الاسم الأول').fill('سلمى');
   await page.getByLabel('قال إيه؟').fill('المحشي تحفة');
   await page.getByRole('button', { name: 'حفظ' }).click();
@@ -356,7 +372,7 @@ test('a review shows only after the client agreed and it is published', async ({
 test('the manager sees the numbers move, and she does not see them', async ({ browser }) => {
   const manager = await as(browser, 'manager');
   const row = (name: string) => manager.getByRole('row', { name: new RegExp(`^${name}`) }).getByRole('cell').first();
-  const read = async (name: string) => { await manager.goto('/admin'); return Number(await row(name).textContent()); };
+  const read = async (name: string) => { await manager.goto(ADMIN); return Number(await row(name).textContent()); };
   const [visits, orders] = [await read('زيارات'), await read('طلبات')];
 
   const client = await open(browser);
@@ -372,7 +388,7 @@ test('the manager sees the numbers move, and she does not see them', async ({ br
   await expect(manager.getByText('الأكتر طلباً في 30 يوم')).toBeVisible();
 
   const owner = await as(browser, 'owner');
-  await owner.goto('/admin');
+  await owner.goto(ADMIN);
   await expect(owner.getByRole('heading', { name: 'أهلاً منى' })).toBeVisible();
   await expect(owner.getByText('أرقام الموقع')).toHaveCount(0);
 });
@@ -394,7 +410,7 @@ test('an open cart follows the menu: a new price, a dish that ran out, days of n
   await expect(send).toBeVisible();
 
   // The price goes up and the dish now needs two days.
-  await manager.goto('/admin/products/bechamel');
+  await manager.goto(`${ADMIN}/products/bechamel`);
   await manager.getByLabel('السعر بالجنيه').first().fill('175');
   await manager.getByLabel('محتاج كام يوم حجز؟').fill('2');
   await manager.getByRole('button', { name: 'حفظ' }).click();
@@ -413,7 +429,7 @@ test('an open cart follows the menu: a new price, a dish that ran out, days of n
   expect(text).toContain('الميعاد: الخميس 17/12');
 
   // It runs out.
-  await manager.goto('/admin/sold-out');
+  await manager.goto(`${ADMIN}/sold-out`);
   await manager.getByRole('button', { name: /^بشاميل/ }).click();
   await saved();
   await client.reload();
@@ -425,7 +441,7 @@ test('an open cart follows the menu: a new price, a dish that ran out, days of n
   await expect(client.getByRole('button', { name: /^ضيف للسلة/ })).toHaveCount(0);
 
   // She goes away.
-  await manager.goto('/admin/away');
+  await manager.goto(`${ADMIN}/away`);
   await manager.getByLabel('راجعين يوم إيه؟').fill('2099-12-17');
   await manager.getByRole('button', { name: 'وقفي الطلبات' }).click();
   await saved();
@@ -452,7 +468,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
     await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
     const problems: string[] = [];
     for (const path of ['', '/sold-out', '/today', '/away', '/more', '/products', '/products/peas', '/products/new', '/categories', '/categories/ready', '/offers', '/offers/new', '/reviews', '/reviews/new', '/settings']) {
-      await page.goto(`/admin${path}`);
+      await page.goto(`${ADMIN}${path}`);
       await expect(page.getByRole('heading', { level: 1 }), path).toBeVisible();
       await page.waitForTimeout(250);
       const { violations } = await new AxeBuilder({ page }).analyze();
@@ -463,7 +479,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
 }
 
 test('too many tries are stopped', async ({ page }) => {
-  await page.goto('/admin');
+  await page.goto(ADMIN);
   const answers: number[] = [];
   for (let i = 0; i < 6; i++) {
     const response = await page.request.post('/api/auth/sign-in/username', { data: { username: '01000000002', password: `guess ${i}` } });

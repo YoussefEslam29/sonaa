@@ -1,3 +1,4 @@
+import { adminHref } from '@/lib/admin-path';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { Suspense } from 'react';
 import { AwayForm } from '@/features/admin/components/away-form';
@@ -24,7 +25,7 @@ async function Content() {
 
   return (
     <>
-      <PageTop title={t('switches.away')} text={t('awayPage.text')} back={{ href: '/admin', label: t('back') }} />
+      <PageTop title={t('switches.away')} text={t('awayPage.text')} back={{ href: adminHref(), label: t('back') }} />
       <AwayForm until={until ? dayLabel(until, locale) : undefined} first={addDays(today, 1)} />
     </>
   );

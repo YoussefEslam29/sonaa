@@ -1,3 +1,4 @@
+import { adminHref } from '@/lib/admin-path';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { Suspense } from 'react';
 import { CategoryList } from '@/features/admin/components/category-list';
@@ -21,7 +22,7 @@ async function Content() {
 
   return (
     <>
-      <PageTop title={t('tabs.categories')} add={{ href: '/admin/categories/new', label: t('categories.add') }} />
+      <PageTop title={t('tabs.categories')} add={{ href: adminHref('/categories/new'), label: t('categories.add') }} />
       <CategoryList categories={inOrder(categories).map(({ id, name, image, hidden }) => ({
         id, name: text(name, locale), image, hidden, count: products.filter(({ categoryId }) => categoryId === id).length,
       }))} />

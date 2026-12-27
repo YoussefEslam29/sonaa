@@ -1,5 +1,6 @@
 'use client';
 
+import { useAdminHref } from './admin-path';
 import { ChevronDown, Plus, Trash2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { AreaBox, CheckBox, SelectBox, TextBox } from '@/components/site/form';
@@ -22,11 +23,12 @@ const emptySize = () => ({ id: newId(), label: '', labelEn: '', price: '' });
 type Props = { id: string | null; initial: ProductValues; categories: { id: string; name: string }[] };
 
 export function ProductForm({ id, initial, categories }: Props) {
+  const admin = useAdminHref();
   const t = useTranslations('Admin.product');
   const photos = useTranslations('Admin.photos');
 
   return (
-    <EditForm initial={initial} back="/admin/products"
+    <EditForm initial={initial} back={admin('/products')}
       save={(values) => saveProduct(id, values)} remove={id === null ? undefined : () => deleteProduct(id)}
       added={(data, again) => (
         <div className="space-y-3">

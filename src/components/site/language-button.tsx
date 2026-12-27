@@ -1,11 +1,16 @@
 'use client';
 
+import { useContext } from 'react';
+import { AdminPath } from '@/features/admin/components/admin-path';
 import { useLocale, useTranslations } from 'next-intl';
 import { Link, usePathname } from '@/i18n/navigation';
 
 export function LanguageButton() {
   const locale = useLocale();
-  const pathname = usePathname();
+  const shown = usePathname();
+  // On the dashboard the server sees /admin where the phone sees the private word, so both are given the word.
+  const admin = useContext(AdminPath);
+  const pathname = admin ? shown.replace(/^\/admin(?=\/|$)/, admin) : shown;
   const t = useTranslations('Nav');
   const other = locale === 'ar' ? 'en' : 'ar';
   const short = other === 'en' ? 'EN' : 'ع';

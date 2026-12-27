@@ -1,3 +1,4 @@
+import { adminHref } from '@/lib/admin-path';
 import { ChevronLeft } from 'lucide-react';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { Suspense } from 'react';
@@ -42,9 +43,9 @@ async function AdminHome() {
   const settings = await loadSettings();
   const away = isAway(settings, cairoDay(new Date())) && settings.awayUntil;
   const tiles = [
-    { href: '/admin/sold-out', title: t('switches.soldOut'), text: t('switches.soldOutText') },
-    { href: '/admin/today', title: t('switches.today'), text: t('switches.todayText') },
-    { href: '/admin/away', title: t('switches.away'), text: away ? t('switches.awayOn', { date: dayLabel(away, locale) }) : t('switches.awayText'), on: Boolean(away) },
+    { href: adminHref('/sold-out'), title: t('switches.soldOut'), text: t('switches.soldOutText') },
+    { href: adminHref('/today'), title: t('switches.today'), text: t('switches.todayText') },
+    { href: adminHref('/away'), title: t('switches.away'), text: away ? t('switches.awayOn', { date: dayLabel(away, locale) }) : t('switches.awayText'), on: Boolean(away) },
   ];
 
   return (
@@ -65,7 +66,7 @@ async function AdminHome() {
       </ul>
       {staff.role === 'manager' && <Suspense fallback={<ListSkeleton />}><Numbers locale={locale} /></Suspense>}
       <div className="flex items-center justify-center gap-4">
-        <Link href="/admin/more" className="flex min-h-11 items-center px-3 text-sm underline underline-offset-4">{t('switches.more')}</Link>
+        <Link href={adminHref('/more')} className="flex min-h-11 items-center px-3 text-sm underline underline-offset-4">{t('switches.more')}</Link>
         <SignOutButton />
       </div>
     </div>

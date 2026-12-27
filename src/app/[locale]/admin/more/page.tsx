@@ -1,3 +1,4 @@
+import { adminHref } from '@/lib/admin-path';
 import { getTranslations } from 'next-intl/server';
 import { Suspense } from 'react';
 import { PageTop } from '@/features/admin/components/page-top';
@@ -18,9 +19,9 @@ async function Content() {
 
   return (
     <div className="space-y-3">
-      <PageTop title={t('switches.more')} text={t('switches.moreText')} back={{ href: '/admin', label: t('back') }} />
-      <Link href="/admin/products/new" className={button}>{t('products.add')}</Link>
-      <Link href="/admin/categories/new" className={button}>{t('categories.add')}</Link>
+      <PageTop title={t('switches.more')} text={t('switches.moreText')} back={{ href: adminHref(), label: t('back') }} />
+      <Link href={adminHref('/products/new')} className={button}>{t('products.add')}</Link>
+      <Link href={adminHref('/categories/new')} className={button}>{t('categories.add')}</Link>
     </div>
   );
 }

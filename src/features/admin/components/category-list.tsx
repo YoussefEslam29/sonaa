@@ -1,5 +1,6 @@
 'use client';
 
+import { useAdminHref } from './admin-path';
 import { ArrowDown, ArrowUp } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { Photo } from '@/components/site/photo';
@@ -12,6 +13,7 @@ export type CategoryLine = { id: string; name: string; image?: string; count: nu
 const button = 'grid size-11 shrink-0 place-items-center rounded-full border bg-card hover:bg-accent disabled:opacity-40';
 
 export function CategoryList({ categories }: { categories: CategoryLine[] }) {
+  const admin = useAdminHref();
   const t = useTranslations('Admin.categories');
   const products = useTranslations('Admin.products');
   const { busy, run, notice } = useAction();
@@ -21,7 +23,7 @@ export function CategoryList({ categories }: { categories: CategoryLine[] }) {
       <ul>
         {categories.map(({ id, name, image, count, hidden }, index) => (
           <li key={id} className="flex items-center gap-2 border-b py-2 last:border-b-0">
-            <Link href={`/admin/categories/${id}`} className="flex min-w-0 flex-1 items-center gap-3">
+            <Link href={admin(`/categories/${id}`)} className="flex min-w-0 flex-1 items-center gap-3">
               <span className="relative size-14 shrink-0 overflow-hidden rounded-lg"><Photo src={image} alt="" sizes="56px" /></span>
               <span>
                 <span className="block font-bold underline-offset-4 hover:underline">{name}</span>

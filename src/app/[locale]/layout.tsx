@@ -31,7 +31,7 @@ export default async function LocaleLayout({ children }: LayoutProps<'/[locale]'
 
   return (
     <html lang={locale} dir={direction} className={fontClasses.join(' ')} suppressHydrationWarning>
-      <body className="bg-background font-sans text-foreground antialiased">
+      <body className="bg-background font-sans text-foreground antialiased" suppressHydrationWarning>
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
           <DirectionProvider direction={direction}>
             <NextIntlClientProvider messages={messages}>{children}</NextIntlClientProvider>

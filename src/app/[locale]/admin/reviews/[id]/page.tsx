@@ -1,3 +1,4 @@
+import { adminHref } from '@/lib/admin-path';
 import { getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
@@ -24,7 +25,7 @@ async function Content({ params }: Pick<Props, 'params'>) {
 
   return (
     <>
-      <PageTop title={t(adding ? 'review.new' : 'review.edit')} back={{ href: '/admin/reviews', label: t('toList') }} />
+      <PageTop title={t(adding ? 'review.new' : 'review.edit')} back={{ href: adminHref('/reviews'), label: t('toList') }} />
       <ReviewForm key={id} id={adding ? null : id} initial={reviewValues(review)} />
     </>
   );

@@ -1,5 +1,6 @@
 'use client';
 
+import { useAdminHref } from './admin-path';
 import { useTranslations } from 'next-intl';
 import { AreaBox, CheckBox, TextBox } from '@/components/site/form';
 import { deleteOffer, saveOffer } from '../site-actions';
@@ -12,10 +13,11 @@ export type OfferValues = {
 };
 
 export function OfferForm({ id, initial }: { id: string | null; initial: OfferValues }) {
+  const admin = useAdminHref();
   const t = useTranslations('Admin.offer');
 
   return (
-    <EditForm initial={initial} back="/admin/offers" save={(values) => saveOffer(id, values)} remove={id === null ? undefined : () => deleteOffer(id)}>
+    <EditForm initial={initial} back={admin('/offers')} save={(values) => saveOffer(id, values)} remove={id === null ? undefined : () => deleteOffer(id)}>
       {({ values, set, error, setWaiting }) => (
         <>
           <p className="rounded-2xl bg-accent p-3 text-sm">{t('waitingHint')}</p>

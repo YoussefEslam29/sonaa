@@ -1,3 +1,4 @@
+import { adminHref } from '@/lib/admin-path';
 import { getTranslations } from 'next-intl/server';
 import { Suspense } from 'react';
 import { LineList } from '@/features/admin/components/line-list';
@@ -16,9 +17,9 @@ async function Content() {
 
   return (
     <>
-      <PageTop title={t('tabs.reviews')} add={{ href: '/admin/reviews/new', label: t('reviews.add') }} />
+      <PageTop title={t('tabs.reviews')} add={{ href: adminHref('/reviews/new'), label: t('reviews.add') }} />
       <LineList none={t('reviews.none')} lines={(await loadReviews()).map(({ id, name, text, image, published }) => ({
-        id, href: `/admin/reviews/${id}`, name, detail: text, image, state: t(published ? 'reviews.published' : 'reviews.draft'), good: published,
+        id, href: adminHref(`/reviews/${id}`), name, detail: text, image, state: t(published ? 'reviews.published' : 'reviews.draft'), good: published,
       }))} />
     </>
   );

@@ -1,3 +1,4 @@
+import { adminHref } from '@/lib/admin-path';
 import { getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
@@ -24,7 +25,7 @@ async function Content({ params }: Pick<Props, 'params'>) {
 
   return (
     <>
-      <PageTop title={t(adding ? 'offer.new' : 'offer.edit')} back={{ href: '/admin/offers', label: t('toList') }} />
+      <PageTop title={t(adding ? 'offer.new' : 'offer.edit')} back={{ href: adminHref('/offers'), label: t('toList') }} />
       <OfferForm key={id} id={adding ? null : id} initial={offerValues(offer)} />
     </>
   );

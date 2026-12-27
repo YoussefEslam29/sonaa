@@ -1,5 +1,6 @@
 'use client';
 
+import { useAdminHref } from './admin-path';
 import { Eye, EyeOff, Pencil } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useOptimistic, useState } from 'react';
@@ -16,6 +17,7 @@ export type ProductLine = { id: string; name: string; image?: string; price: str
 const button = 'grid size-11 shrink-0 place-items-center rounded-full border bg-card hover:bg-accent';
 
 export function ProductList({ products }: { products: ProductLine[] }) {
+  const admin = useAdminHref();
   const t = useTranslations('Admin.products');
   const { run, notice } = useAction();
   const [query, setQuery] = useState('');
@@ -42,7 +44,7 @@ export function ProductList({ products }: { products: ProductLine[] }) {
               onClick={() => run(() => setProductHidden(id, !hidden), { before: () => change({ id, hidden: !hidden }) })}>
               {hidden ? <EyeOff className="size-5" aria-hidden="true" /> : <Eye className="size-5" aria-hidden="true" />}
             </button>
-            <Link href={`/admin/products/${id}`} className={button} aria-label={t('edit', { name })}><Pencil className="size-5" aria-hidden="true" /></Link>
+            <Link href={admin(`/products/${id}`)} className={button} aria-label={t('edit', { name })}><Pencil className="size-5" aria-hidden="true" /></Link>
           </li>
         ))}
       </ul>

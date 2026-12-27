@@ -1,5 +1,6 @@
 // Makes a staff account, or gives one a new password and signs it out everywhere.
 //   npm run staff
+import { adminHref } from '../src/lib/admin-path';
 import { createInterface } from 'node:readline/promises';
 import { Writable } from 'node:stream';
 import mongoose from 'mongoose';
@@ -29,7 +30,7 @@ async function main() {
   if (password !== (await secret('Again: '))) throw new Error('The two passwords are different.');
 
   const result = await saveStaff({ phone, name, role: role === '1' ? 'owner' : 'manager', password });
-  console.log(result === 'added' ? 'Account made. Sign in at /admin.' : 'Password changed. Every phone was signed out.');
+  console.log(result === 'added' ? `Account made. Sign in at ${adminHref()}.` : 'Password changed. Every phone was signed out.');
 }
 
 main()

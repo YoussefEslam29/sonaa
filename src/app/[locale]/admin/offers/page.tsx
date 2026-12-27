@@ -1,3 +1,4 @@
+import { adminHref } from '@/lib/admin-path';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { Suspense } from 'react';
 import { LineList } from '@/features/admin/components/line-list';
@@ -23,11 +24,11 @@ async function Content() {
 
   return (
     <>
-      <PageTop title={t('tabs.offers')} add={{ href: '/admin/offers/new', label: t('offers.add') }} />
+      <PageTop title={t('tabs.offers')} add={{ href: adminHref('/offers/new'), label: t('offers.add') }} />
       <LineList none={t('offers.none')} lines={(await loadDeals()).map((offer) => {
         const state = dealState(offer, today);
         return {
-          id: offer.id, href: `/admin/offers/${offer.id}`, name: text(offer.name, locale), detail: formatPrice(offer.pricePiastres, locale),
+          id: offer.id, href: adminHref(`/offers/${offer.id}`), name: text(offer.name, locale), detail: formatPrice(offer.pricePiastres, locale),
           image: offer.image ?? offer.poster, state: t(`offers.state.${state}`), good: state === 'running',
         };
       })} />

@@ -28,6 +28,7 @@ Each phase gets its own plan file before its code is written. Build only what th
 - Sign-in is **Better Auth**, not NextAuth / Auth.js.
 - Code lives in `src/`, grouped by feature in `src/features/`.
 - Language routing is in `src/proxy.ts`, not `middleware.ts`.
+- The dashboard's address comes from the private setting `ADMIN_PATH`. The repository is public: never write the real word in code, plans or commits. Link with `adminHref()` or `useAdminHref()`, never `'/admin'`.
 - Cache Components are on: use `'use cache'` with `cacheLife` and `cacheTag`, not `export const revalidate` or `export const dynamic`.
 - Changes go through Server Actions that return `{ success, message, data }`. Each one checks the session and the role itself.
 - Animation comes from `motion/react`.

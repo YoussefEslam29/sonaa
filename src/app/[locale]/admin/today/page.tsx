@@ -1,3 +1,4 @@
+import { adminHref } from '@/lib/admin-path';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { Suspense } from 'react';
 import { PageTop } from '@/features/admin/components/page-top';
@@ -21,7 +22,7 @@ async function Content() {
 
   return (
     <div className="space-y-6">
-      <PageTop title={t('switches.today')} text={t('todayPage.text')} back={{ href: '/admin', label: t('back') }} />
+      <PageTop title={t('switches.today')} text={t('todayPage.text')} back={{ href: adminHref(), label: t('back') }} />
       <ToggleList kind="today" groups={groups} on={t('todayPage.on')} off={t('todayPage.off')} />
     </div>
   );

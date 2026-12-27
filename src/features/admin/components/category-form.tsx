@@ -1,5 +1,6 @@
 'use client';
 
+import { useAdminHref } from './admin-path';
 import { useTranslations } from 'next-intl';
 import { AreaBox, CheckBox, TextBox } from '@/components/site/form';
 import { Button } from '@/components/ui/button';
@@ -10,11 +11,12 @@ import { PhotoPicker } from './photo-picker';
 export type CategoryValues = { name: string; nameEn: string; description: string; descriptionEn: string; image: string; hidden: boolean };
 
 export function CategoryForm({ id, initial }: { id: string | null; initial: CategoryValues }) {
+  const admin = useAdminHref();
   const t = useTranslations('Admin.category');
   const product = useTranslations('Admin.product');
 
   return (
-    <EditForm initial={initial} back="/admin/categories"
+    <EditForm initial={initial} back={admin('/categories')}
       save={(values) => saveCategory(id, values)} remove={id === null ? undefined : () => deleteCategory(id)}
       added={(_, again) => <Button variant="outline" className="min-h-12 w-full text-base" onClick={again}>{t('another')}</Button>}>
       {({ values, set, error, setWaiting }) => (

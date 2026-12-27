@@ -1,3 +1,4 @@
+import { adminHref } from '@/lib/admin-path';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { Suspense } from 'react';
 import { PageTop } from '@/features/admin/components/page-top';
@@ -19,7 +20,7 @@ async function Content() {
 
   return (
     <div className="space-y-6">
-      <PageTop title={t('switches.soldOut')} text={t('soldOutPage.text')} back={{ href: '/admin', label: t('back') }} />
+      <PageTop title={t('switches.soldOut')} text={t('soldOutPage.text')} back={{ href: adminHref(), label: t('back') }} />
       <ToggleList kind="soldOut" groups={groups} on={t('soldOutPage.on')} off={t('soldOutPage.off')} />
     </div>
   );

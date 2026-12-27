@@ -1,3 +1,4 @@
+import { adminHref } from '@/lib/admin-path';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { Suspense } from 'react';
 import { PageTop } from '@/features/admin/components/page-top';
@@ -24,7 +25,7 @@ async function Content() {
 
   return (
     <>
-      <PageTop title={t('tabs.products')} add={{ href: '/admin/products/new', label: t('products.add') }} />
+      <PageTop title={t('tabs.products')} add={{ href: adminHref('/products/new'), label: t('products.add') }} />
       <ProductList products={groupedByCategory(products, inOrder(categories)).map((item) => {
         const summary = priceSummary(item);
         const price = summary.kind === 'ask' ? null : formatPrice(summary.piastres, locale);

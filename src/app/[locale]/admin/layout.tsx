@@ -1,3 +1,5 @@
+import { AdminPathProvider } from '@/features/admin/components/admin-path';
+import { adminHref } from '@/lib/admin-path';
 import type { Metadata } from 'next';
 import { NextIntlClientProvider } from 'next-intl';
 import { getMessages, getTranslations } from 'next-intl/server';
@@ -18,9 +20,10 @@ export default async function AdminLayout({ children }: LayoutProps<'/[locale]/a
 
   return (
     <NextIntlClientProvider messages={await getMessages()}>
+      <AdminPathProvider base={adminHref()}>
       <header className="sticky top-0 z-20 mb-6 border-b bg-background">
         <div className="mx-auto flex h-16 max-w-3xl items-center justify-between gap-2 px-4">
-          <Link href="/admin" className="flex min-h-11 items-center font-heading text-xl font-bold text-primary">{t('title')}</Link>
+          <Link href={adminHref()} className="flex min-h-11 items-center font-heading text-xl font-bold text-primary">{t('title')}</Link>
           <div className="flex items-center gap-2">
             <Link href="/" className="flex min-h-11 items-center px-1 text-sm underline underline-offset-4">{t('site')}</Link>
             <Suspense fallback={<span className="size-11" />}><LanguageButton /></Suspense>
@@ -30,6 +33,7 @@ export default async function AdminLayout({ children }: LayoutProps<'/[locale]/a
         <Suspense><StaffBar /></Suspense>
       </header>
       <main className="mx-auto max-w-3xl px-4 pb-28">{children}</main>
+      </AdminPathProvider>
     </NextIntlClientProvider>
   );
 }

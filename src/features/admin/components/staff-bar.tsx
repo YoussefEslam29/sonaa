@@ -1,25 +1,28 @@
 'use client';
 
+import { useAdminHref } from './admin-path';
 import { useTranslations } from 'next-intl';
 import { useEffect } from 'react';
 import { Link, usePathname, useRouter } from '@/i18n/navigation';
 import { cn } from '@/lib/utils';
 
 const tabs = [
-  ['home', '/admin'], ['products', '/admin/products'], ['categories', '/admin/categories'],
-  ['offers', '/admin/offers'], ['reviews', '/admin/reviews'], ['settings', '/admin/settings'],
+  ['home', ''], ['products', 'products'], ['categories', 'categories'],
+  ['offers', 'offers'], ['reviews', 'reviews'], ['settings', 'settings'],
 ] as const;
 
 export function ManagerTabs() {
   const t = useTranslations('Admin.tabs');
-  const pathname = usePathname();
+  const admin = useAdminHref();
+  // The part after the first. The server sees /admin where the phone sees the private word.
+  const open = usePathname().split('/')[2] ?? '';
 
   return (
     <nav aria-label={t('label')} className="mx-auto flex max-w-3xl gap-1 overflow-x-auto px-4 pb-2">
-      {tabs.map(([name, href]) => {
-        const current = href === '/admin' ? pathname === href : pathname.startsWith(href);
+      {tabs.map(([name, section]) => {
+        const current = open === section;
         return (
-          <Link key={name} href={href} aria-current={current ? 'page' : undefined}
+          <Link key={name} href={admin(section && `/${section}`)} aria-current={current ? 'page' : undefined}
             className={cn('flex min-h-11 shrink-0 items-center rounded-full px-4 text-sm font-medium',
               current ? 'bg-primary text-primary-foreground [scroll-initial-target:nearest]' : 'hover:bg-accent')}>
             {t(name)}
@@ -39,10 +42,11 @@ export function KeepSignedIn() {
 export function SignOutButton() {
   const t = useTranslations('Admin');
   const router = useRouter();
+  const admin = useAdminHref();
 
   async function signOut() {
     await fetch('/api/auth/sign-out', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' }).catch(() => {});
-    router.replace('/admin');
+    router.replace(admin());
     router.refresh();
   }
 

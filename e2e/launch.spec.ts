@@ -1,7 +1,8 @@
+import { ADMIN } from './run';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
-const pages = ['/', '/menu', '/menu/ready', '/p/bechamel', '/p/peas', '/p/roqaq', '/deals/test-deal', '/deals/old-deal', '/occasions', '/about', '/cart', '/admin', '/en', '/en/p/peas', '/no-such-page'];
+const pages = ['/', '/menu', '/menu/ready', '/p/bechamel', '/p/peas', '/p/roqaq', '/deals/test-deal', '/deals/old-deal', '/occasions', '/about', '/cart', ADMIN, '/en', '/en/p/peas', '/no-such-page'];
 const line = { productId: 'peas', variantId: 'kilo', quantity: 2, pricePiastres: 100, name: { ar: 'بسلة' }, label: { ar: 'كيلو' } };
 
 // The made-up Cloudinary account is never asked over the internet.
@@ -41,7 +42,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
 test('the safety headers are on, and they block nothing the site needs', async ({ page }) => {
   const blocked: string[] = [];
   page.on('console', (message) => { if (/Content Security Policy/i.test(message.text())) blocked.push(message.text()); });
-  for (const path of ['/', '/p/peas', '/p/roqaq', '/cart', '/admin']) {
+  for (const path of ['/', '/p/peas', '/p/roqaq', '/cart', ADMIN]) {
     const response = await page.goto(path);
     const headers = response!.headers();
     expect(headers['content-security-policy'], path).toContain("frame-ancestors 'none'");
@@ -54,7 +55,7 @@ test('the safety headers are on, and they block nothing the site needs', async (
 
 test('search engines get a map of every page in both languages, and not the dashboard', async ({ request }) => {
   const robots = await (await request.get('/robots.txt')).text();
-  expect(robots).toContain('Disallow: /admin');
+  expect(robots).not.toContain('admin');
   expect(robots).toMatch(/Sitemap: http.*\/sitemap\.xml/);
   const map = await (await request.get('/sitemap.xml')).text();
   for (const path of ['/menu/ready', '/p/peas', '/en/p/peas', '/occasions', '/deals/test-deal']) expect(map, path).toContain(`${path}</loc>`);

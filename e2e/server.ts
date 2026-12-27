@@ -8,7 +8,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { MongoMemoryReplSet } from 'mongodb-memory-server-core';
 import { cairoDay } from '../src/features/catalog/daily';
 import type { Deal } from '../src/features/deals/types';
-import { PORT, RUN_FILE, type Run } from './run';
+import { ADMIN, PORT, RUN_FILE, type Run } from './run';
 
 const deals: Deal[] = [
   {
@@ -30,6 +30,7 @@ async function main() {
   Object.assign(process.env, {
     MONGODB_URI: database.getUri('sonaa-test'),
     CATALOG_SOURCE: '',
+    ADMIN_PATH: ADMIN.slice(1),
     NEXT_PUBLIC_SITE_URL: address,
     BETTER_AUTH_URL: address,
     BETTER_AUTH_SECRET: randomBytes(32).toString('hex'),
