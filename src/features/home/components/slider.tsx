@@ -5,12 +5,13 @@ import { domAnimation, LazyMotion, MotionConfig, useInView, useReducedMotion } f
 import * as m from 'motion/react-m';
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import { PhotoImage } from '@/components/site/photo-image';
+import { Stamp } from '@/components/site/stamp';
 import { useDirection } from '@/components/ui/direction';
 import { Link } from '@/i18n/navigation';
 import { offset, repeated } from '@/features/home/row';
 import { cn } from '@/lib/utils';
 
-export type Slide = { id: string; href: string; image: string; name: string; price: string; oldPrice?: string; tag?: 'deal' | 'popular' };
+export type Slide = { id: string; href: string; image?: string; name: string; price: string; oldPrice?: string; tag?: 'deal' | 'popular' };
 
 const REST_MS = 4000;
 const AFTER_TOUCH_MS = 8000;
@@ -95,8 +96,12 @@ export function Slider({ title, slides }: { title: string; slides: Slide[] }) {
                         if (!afterSwipe && far > 0) show(index);
                       }}
                       className="absolute inset-0 block overflow-hidden rounded-3xl bg-[#4a2c1d] text-[#fbf6ec] shadow-xl">
-                      <PhotoImage src={slide.image} alt="" fill sizes="(max-width: 464px) 62vw, 288px" draggable={false}
-                        loading={index < 2 ? 'eager' : 'lazy'} className="object-cover" />
+                      {slide.image ? (
+                        <PhotoImage src={slide.image} alt="" fill sizes="(max-width: 464px) 62vw, 288px" draggable={false}
+                          loading={index < 2 ? 'eager' : 'lazy'} className="object-cover" />
+                      ) : (
+                        <Stamp />
+                      )}
                       <span className="absolute inset-0 bg-linear-to-t from-[#2b1b14]/90 via-[#2b1b14]/10 via-50% to-transparent" />
                       {slide.tag && (
                         // Only on the slide in the middle. On the faded ones it is too pale to read.

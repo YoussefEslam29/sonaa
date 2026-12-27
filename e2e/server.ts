@@ -12,6 +12,10 @@ import { ADMIN, PORT, RUN_FILE, type Run } from './run';
 
 const deals: Deal[] = [
   {
+    id: 'zz-plain-deal', name: { ar: 'عرض من غير صورة', en: 'Deal without a photo' }, pricePiastres: 15000,
+    contents: { ar: 'كيسين', en: 'Two bags' }, lastDay: '2099-12-31',
+  },
+  {
     id: 'test-deal', name: { ar: 'عرض التجربة', en: 'Test deal' }, pricePiastres: 10000, oldPricePiastres: 12000,
     contents: { ar: '3 أكياس، الكيس نص كيلو', en: '3 bags, 500 g each' },
     image: '/photos/peas.jpg', poster: '/photos/deals/five-bags-poster.jpg', lastDay: '2099-12-31',

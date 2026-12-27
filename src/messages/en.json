@@ -321,7 +321,7 @@
       "poster": "Poster (optional)",
       "firstDay": "First day (optional)",
       "lastDay": "Last day",
-      "waitingHint": "The offer shows once it has a photo, its details and a last day.",
+      "waitingHint": "The offer shows once it has its details and a last day. Without a photo, the kitchen stamp shows.",
       "nameEn": "English name",
       "contentsEn": "Details in English",
       "hidden": "Hidden"

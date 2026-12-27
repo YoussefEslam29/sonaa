@@ -26,9 +26,13 @@ describe('runningDeals', () => {
   });
 
   it('keeps a deal waiting while anything the client needs is missing', () => {
-    for (const missing of ['contents', 'image', 'lastDay'] as const) {
+    for (const missing of ['contents', 'lastDay'] as const) {
       expect(isReady({ ...ready, [missing]: undefined }), missing).toBe(false);
     }
+  });
+
+  it('shows a deal that has no photo yet, because her stamp stands in for it', () => {
+    expect(runningDeals([{ ...ready, image: undefined }], '2026-12-31')).toHaveLength(1);
   });
 });
 

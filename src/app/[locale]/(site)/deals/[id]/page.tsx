@@ -42,7 +42,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const deal = await findDeal(params);
   if (!deal) return {};
   const name = text(deal.name, (await getLocale()) as Locale);
-  return { title: name, openGraph: { type: 'website', title: name, images: [shareUrl(deal.image)] } };
+  return { title: name, openGraph: { type: 'website', title: name, images: [deal.image ? shareUrl(deal.image) : '/share.png'] } };
 }
 
 export default function DealPage({ params }: Props) {

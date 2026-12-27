@@ -42,6 +42,10 @@ const jobs: Job[] = [
   // Her posters, shown when a deal is opened.
   { from: 'عرض الخضار.jpeg', to: 'deals/five-bags-poster.jpg' },
   { from: 'عرض الشوكلاتات.jpeg', to: 'deals/ten-chocolates-poster.jpg' },
+  // Her deals of 27 December 2026. The mixed mahshi is cut below the blacked-out corner.
+  { from: 'deal-2026-12-27-mahshi-mixed.webp', to: 'deals/mahshi-mixed.jpg', crop: crop(0, 780, 1080, 1096) },
+  { from: 'deal-2026-12-27-mahshi-cabbage.webp', to: 'deals/mahshi-cabbage-4kg.jpg', crop: crop(8, 8, 670, 940) },
+  { from: 'deal-2026-12-27-five-bags-poster.webp', to: 'deals/five-bags-poster-2.jpg' },
 ];
 
 async function main() {
