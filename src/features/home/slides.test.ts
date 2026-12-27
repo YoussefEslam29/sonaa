@@ -15,6 +15,13 @@ describe('homeSlides', () => {
     expect(dishes.every((product) => product.images.length > 0)).toBe(true);
   });
 
+  it('keeps every running deal, even more than the usual slides', () => {
+    const many = Array.from({ length: MAX_SLIDES + 1 }, (_, index) => deal(`d${index}`, '2026-12-31'));
+    const { deals, dishes } = homeSlides(many, sampleCatalog.products, '2026-12-18');
+    expect(deals).toHaveLength(MAX_SLIDES + 1);
+    expect(dishes).toEqual([]);
+  });
+
   it('leaves out sold-out dishes', () => {
     const soldOut = sampleCatalog.products.map((product) => ({ ...product, soldOut: true }));
     expect(homeSlides([], soldOut, '2026-12-18')).toEqual({ deals: [], dishes: [], popular: new Set() });

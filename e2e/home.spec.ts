@@ -161,6 +161,14 @@ test.describe('deals', () => {
     expect(decodeURIComponent(order!)).toContain('عرض التجربة');
   });
 
+  test('a deal without a photo still shows, with her stamp', async ({ page }) => {
+    await page.goto('/deals/zz-plain-deal');
+    await expect(page.getByRole('main')).toContainText('الصورة جاية');
+    await expect(page.getByRole('link', { name: 'اطلب العرض' })).toBeVisible();
+    await page.goto('/');
+    await expect(slider(page)).toContainText('عرض من غير صورة');
+  });
+
   test('a finished deal says so and cannot be ordered', async ({ page }) => {
     await page.goto('/deals/old-deal');
     await expect(page.getByText('العرض ده خلص')).toBeVisible();
@@ -208,7 +216,7 @@ test.describe('slider', () => {
 
   test('follows a swipe, and a tap on the middle photo opens it', async ({ page }) => {
     await page.goto('/');
-    const next = await slider(page).locator('li').nth(1).locator('.font-heading').innerText();
+    const next = await slider(page).locator('li').nth(1).locator('span.font-heading').innerText();
     const box = (await middle(page).boundingBox())!;
     const y = box.y + box.height / 3;
     await page.mouse.move(box.x + 60, y);
@@ -216,9 +224,9 @@ test.describe('slider', () => {
     await page.mouse.move(box.x + 180, y, { steps: 5 });
     await page.mouse.up();
     await expect(page).toHaveURL(/\/$/);
-    await expect(middle(page).locator('.font-heading')).toHaveText(next);
+    await expect(middle(page).locator('span.font-heading')).toHaveText(next);
 
-    const name = await middle(page).locator('.font-heading').innerText();
+    const name = await middle(page).locator('span.font-heading').innerText();
     await page.waitForTimeout(800);
     await middle(page).getByRole('link').click();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(name);
@@ -229,7 +237,7 @@ test.describe('slider', () => {
       // Still, so that only the finger moves the row.
       await page.emulateMedia({ reducedMotion: 'reduce' });
       await page.goto(path);
-      const next = await slider(page, regionName).locator('li').nth(1).locator('.font-heading').innerText();
+      const next = await slider(page, regionName).locator('li').nth(1).locator('span.font-heading').innerText();
       const box = (await middle(page).boundingBox())!;
       const x = box.x + box.width / 2;
       const y = box.y + box.height / 3;
@@ -240,7 +248,7 @@ test.describe('slider', () => {
         await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x + side * distance, y }] });
       }
       await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-      await expect(middle(page).locator('.font-heading')).toHaveText(next);
+      await expect(middle(page).locator('span.font-heading')).toHaveText(next);
 
       // A key press right after a swipe is held back for a short time, so wait it out first.
       await page.waitForTimeout(400);

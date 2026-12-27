@@ -1,8 +1,8 @@
 import type { Deal, ReadyDeal } from './types';
 
-/** A deal without its contents, photo or last day waits, so a client never sees half an offer. */
+/** A deal without its contents or last day waits, so a client never sees half an offer. Without a photo her stamp shows. */
 export function isReady(deal: Deal): deal is ReadyDeal {
-  return Boolean(deal.contents && deal.image && deal.lastDay);
+  return Boolean(deal.contents && deal.lastDay);
 }
 
 /** Days are text like 2026-12-31, so comparing the text compares the dates. */

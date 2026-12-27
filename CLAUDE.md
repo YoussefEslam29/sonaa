@@ -15,6 +15,7 @@ npm test               # Vitest, once
 npx vitest run src/features/catalog/rules.test.ts -t "priceSummary"   # one file, one test
 npm run test:e2e       # Playwright: builds, serves on port 3100 (E2E_PORT changes it) with a throwaway database. E2E_NO_BUILD=1 skips the build
 npx playwright test -g "search forgives"                              # one browser test
+npm run add-deals      # writes the dated deals of features/deals/data.ts into MongoDB, over the same ids
 npm run seed           # copies the sample catalog and the first offers into MongoDB; needs .env.local; fills only what is empty
 npm run staff          # makes a dashboard account or changes its password; asks in the terminal
 npm run backup         # menu, offers, reviews, settings and numbers to backups/ (no accounts)
@@ -98,7 +99,7 @@ The `[locale]` folder holds the root layout (`src/app/[locale]/layout.tsx`), whi
 `Plans/HOME_UI.md` says what it does, `Plans/home-ui-build.md` how it was built.
 
 - `getToday()` (`features/catalog/today.ts`) is the date in Cairo, cached for minutes. Any page that uses it refreshes itself, up to an hour late. `dailyPicks()` uses the date as a seed, so everyone sees the same dishes that day.
-- Deals are in MongoDB and edited in the dashboard. `features/deals/data.ts` holds the first two, which `npm run seed` copies. One without `contents`, `image` and `lastDay` does not show. After `npm run test:e2e` the local build holds the test data, so build again before `npm run start`.
+- Deals are in MongoDB and edited in the dashboard. `features/deals/data.ts` holds those from her posts, which `npm run seed` or `npm run add-deals` copies. One without `contents` and `lastDay` does not show; one without `image` shows her stamp. After `npm run test:e2e` the local build holds the test data, so build again before `npm run start`.
 - Photos: `features/catalog/photos.ts` says which photo belongs to which dish. It feeds the sample menu, and `npm run add-photos` copies it to MongoDB, but only to dishes that have no photo yet. To change or remove a photo after that, use the dashboard. Category pictures are replaced on every run. Deploy the photo files first; the site shows the new photos within about an hour.
 - The open search is part of the address (`/?search`), through `search-state.ts`.
 - The photo that grows into a dish page needs `prefetch` on the card, and `::view-transition { left: 0 }` in `globals.css` for Arabic.

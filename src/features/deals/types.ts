@@ -19,4 +19,4 @@ export type Deal = {
   hidden?: boolean;
 };
 
-export type ReadyDeal = Deal & Required<Pick<Deal, 'contents' | 'image' | 'lastDay'>>;
+export type ReadyDeal = Deal & Required<Pick<Deal, 'contents' | 'lastDay'>>;
