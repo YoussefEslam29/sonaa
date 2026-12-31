@@ -239,6 +239,46 @@ test.describe('her phone', () => {
     await expect(page.getByText('الصورة متحملتش')).toBeVisible();
     await expect(page.getByLabel('اسم المنتج')).toHaveValue('كيكة');
   });
+
+  test('adds a deal by hand, stops it and puts it back, but cannot edit or delete', async ({ browser }) => {
+    const page = await as(browser, 'owner');
+    await page.route('https://api.cloudinary.com/**', (route) =>
+      route.fulfill({ json: { secure_url: PHOTO }, headers: { 'access-control-allow-origin': '*' } }));
+    await page.goto(ADMIN);
+    await page.getByRole('link', { name: 'المزيد' }).click();
+    await page.getByRole('link', { name: 'إضافة سريعة' }).click();
+    await page.getByRole('button', { name: 'عرض فاضي' }).click();
+    const card = page.getByRole('group', { name: 'عرض 1' });
+    await card.getByLabel('اسم العرض').fill('عرض الخميس');
+    await card.getByLabel('العرض فيه إيه؟').fill('كيلو محشى');
+    await card.getByLabel('سعر العرض بالجنيه').fill('٩٠');
+    await fileBox(page).first().setInputFiles(await photo(page));
+    await expect(page.getByRole('button', { name: 'شيل الصورة 1' })).toBeVisible();
+    await page.getByRole('button', { name: 'انشر', exact: true }).click();
+    await expect(page.getByRole('status').filter({ hasText: 'اتضاف' })).toBeVisible();
+
+    const client = await open(browser);
+    const deals = client.getByRole('region', { name: 'عروض سخنة' });
+    await client.goto('/');
+    await expect(deals).toContainText('عرض الخميس');
+
+    await page.getByRole('button', { name: 'أوقف عرض الخميس' }).click();
+    await expect(page.getByRole('button', { name: 'رجّعه عرض الخميس' })).toBeVisible();
+    await expect.poll(async () => { await client.reload(); return (await deals.textContent())?.includes('عرض الخميس'); }).toBe(false);
+    await page.getByRole('button', { name: 'رجّعه عرض الخميس' }).click();
+    await expect.poll(async () => { await client.reload(); return (await deals.textContent())?.includes('عرض الخميس'); }).toBe(true);
+
+    await expect(page.getByRole('main').getByRole('button', { name: 'مسح' })).toHaveCount(0);
+    await expect(page.getByRole('main').locator(`a[href*="/offers/"]`)).toHaveCount(0);
+
+    // Signed out in the middle: the cards stay.
+    await page.getByRole('button', { name: 'عرض فاضي' }).click();
+    await page.getByRole('group', { name: 'عرض 1' }).getByLabel('اسم العرض').fill('لسه بيتكتب');
+    await page.context().clearCookies();
+    await page.getByRole('button', { name: 'انشر', exact: true }).click();
+    await expect(page.getByRole('status').filter({ hasText: 'لازم تسجيل الدخول' })).toBeVisible();
+    await expect(page.getByRole('group', { name: 'عرض 1' }).getByLabel('اسم العرض')).toHaveValue('لسه بيتكتب');
+  });
 });
 
 test.describe('the manager', () => {
