@@ -67,11 +67,13 @@ export const categoryInput = z.object({
   name: words(name, nameEn), description: maybeWords(description, descriptionEn), image: image || undefined, hidden,
 }));
 
-export const offerInput = z.object({
+const offerFields = z.object({
   name: needed(80), nameEn: optional(80), price: z.string().max(20), oldPrice: z.string().max(20).default(''),
   contents: optional(300), contentsEn: optional(300), image: optionalPhoto, poster: optionalPhoto,
   firstDay: day, lastDay: day, hidden: z.boolean().default(false),
-}).transform((offer, context) => {
+});
+
+function toOffer(offer: z.output<typeof offerFields>, context: z.RefinementCtx) {
   const issue = (path: string, message: FieldError) => context.addIssue({ code: 'custom', message, path: [path] });
   const price = parsePounds(offer.price);
   const oldPrice = parsePounds(offer.oldPrice);
@@ -92,7 +94,14 @@ export const offerInput = z.object({
     lastDay: offer.lastDay || undefined,
     hidden: offer.hidden,
   };
-});
+}
+
+export const offerInput = offerFields.transform(toOffer);
+
+// The quick screen publishes at once, so a card may not be left waiting for its details.
+export const quickInput = z.array(
+  offerFields.extend({ contents: needed(300), lastDay: day.refine(Boolean, 'needed') }).transform(toOffer),
+).min(1).max(12);
 
 export const reviewInput = z.object({
   name: needed(40), text: optional(600), image: optionalPhoto,

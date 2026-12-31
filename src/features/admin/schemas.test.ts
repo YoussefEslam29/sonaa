@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, test } from 'vitest';
-import { categoryInput, check, offerInput, productInput, reviewInput, settingsInput } from './schemas';
+import { categoryInput, check, offerInput, productInput, quickInput, reviewInput, settingsInput } from './schemas';
 
 beforeAll(() => { process.env.CLOUDINARY_CLOUD_NAME = 'demo'; });
 
@@ -99,5 +99,25 @@ describe('settings', () => {
   });
   test('one way to pay is always left on', () => {
     expect(check(settingsInput, { ...settings, cash: false, instapay: false })).toEqual({ ok: false, fields: { cash: 'payNeeded' } });
+  });
+});
+
+describe('the quick screen', () => {
+  const card = { name: 'عرض', price: '١٤٥٠', contents: 'كيلو كفتة', lastDay: '2026-12-31' };
+
+  test('takes full cards and keeps their order', () => {
+    expect(check(quickInput, [card, { ...card, name: 'تاني' }])).toMatchObject({
+      ok: true, value: [{ name: { ar: 'عرض' }, pricePiastres: 145000, lastDay: '2026-12-31' }, { name: { ar: 'تاني' } }],
+    });
+  });
+  test('says which card is missing what', () => {
+    expect(check(quickInput, [card, { ...card, contents: ' ', lastDay: '' }])).toEqual({
+      ok: false, fields: { '1.contents': 'needed', '1.lastDay': 'needed' },
+    });
+  });
+  test('takes from one card to twelve', () => {
+    expect(check(quickInput, []).ok).toBe(false);
+    expect(check(quickInput, Array(12).fill(card)).ok).toBe(true);
+    expect(check(quickInput, Array(13).fill(card)).ok).toBe(false);
   });
 });
