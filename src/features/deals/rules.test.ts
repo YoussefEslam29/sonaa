@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { deals } from './data';
-import { dealState, isReady, runningDeals } from './rules';
+import { alreadyThere, dealState, defaultLastDay, isReady, runningDeals } from './rules';
 import type { Deal } from './types';
 
 const ready: Deal = {
@@ -56,5 +56,29 @@ describe('her deals', () => {
       if (deal.lastDay) expect(deal.lastDay, deal.id).toMatch(/^\d{4}-\d{2}-\d{2}$/);
       for (const src of [deal.image, deal.poster]) if (src) expect(existsSync(`public${src}`), src).toBe(true);
     }
+  });
+});
+
+describe('defaultLastDay', () => {
+  it('is the coming Thursday, and on a Thursday the next one', () => {
+    const week: [string, string][] = [
+      ['2026-12-28', '2026-12-31'], ['2026-12-29', '2026-12-31'], ['2026-12-30', '2026-12-31'], ['2026-12-31', '2027-01-07'],
+      ['2027-01-01', '2027-01-07'], ['2027-01-02', '2027-01-07'], ['2027-01-03', '2027-01-07'],
+    ];
+    for (const [today, thursday] of week) expect(defaultLastDay(today), today).toBe(thursday);
+  });
+});
+
+describe('alreadyThere', () => {
+  const listed = [{ pricePiastres: 40000, contents: { ar: '4 كيلو محشى كرنب' }, lastDay: '2026-12-31' }];
+
+  it('sees the same offer written a little differently', () => {
+    expect(alreadyThere(listed, '٤٠٠', '٤ كيلو محشي، كرنب', '2026-12-29')).toBe(true);
+  });
+
+  it('ignores another price, other contents and an offer that has ended', () => {
+    expect(alreadyThere(listed, '450', '4 كيلو محشى كرنب', '2026-12-29')).toBe(false);
+    expect(alreadyThere(listed, '400', '4 كيلو محشى مشكل', '2026-12-29')).toBe(false);
+    expect(alreadyThere(listed, '400', '4 كيلو محشى كرنب', '2027-01-01')).toBe(false);
   });
 });
