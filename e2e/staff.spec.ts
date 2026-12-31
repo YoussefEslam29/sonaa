@@ -2,6 +2,9 @@ import { readFileSync } from 'node:fs';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Browser, type Page } from '@playwright/test';
 import { ADMIN, RUN_FILE, type Run } from './run';
+import { cairoDay } from '../src/features/catalog/daily';
+import { HER_NAMES, HER_POST } from '../src/features/deals/post.fixture';
+import { defaultLastDay } from '../src/features/deals/rules';
 
 // One after the other: each step builds on the one before.
 test.describe.configure({ mode: 'serial' });
@@ -45,7 +48,7 @@ const PHOTO = 'https://res.cloudinary.com/test-cloud/image/upload/v1/sonaa/new.j
 
 test.describe('signed out', () => {
   test('every admin page leads to the sign-in page', async ({ page }) => {
-    for (const path of ['sold-out', 'today', 'away', 'more', 'products', 'products/new', 'products/peas', 'categories', 'offers', 'reviews', 'settings']) {
+    for (const path of ['sold-out', 'today', 'away', 'more', 'products', 'products/new', 'products/peas', 'categories', 'offers', 'reviews', 'settings', 'quick']) {
       await page.goto(`${ADMIN}/${path}`);
       await expect(page.getByRole('heading', { name: 'دخول المطبخ' }), path).toBeVisible();
       await expect(page, path).toHaveURL(new RegExp(`${ADMIN}$`));
@@ -327,6 +330,42 @@ test.describe('the manager', () => {
     await expect(page.getByRole('region', { name: 'عروض سخنة' })).toContainText('عرض الجمعة');
   });
 
+  test('pastes her post, fixes a card and publishes all of it', async ({ browser }) => {
+    const page = await as(browser, 'manager');
+    await page.goto(`${ADMIN}/offers`);
+    await page.getByRole('link', { name: 'إضافة سريعة' }).click();
+    await page.getByLabel('البوست', { exact: true }).fill(HER_POST);
+    await page.getByRole('button', { name: 'اقرأ العروض' }).click();
+
+    const cards = page.getByRole('group', { name: /^عرض \d+$/ });
+    await expect(cards).toHaveCount(6);
+    const first = cards.first();
+    await expect(first.getByLabel('اسم العرض')).toHaveValue(HER_NAMES[0]);
+    await expect(first.getByLabel('آخر يوم')).toHaveValue(defaultLastDay(cairoDay(new Date())));
+    await expect(page.getByRole('listitem').filter({ hasText: 'هنكتب تفريزات' })).toBeVisible();
+
+    // One wrong card stops all six.
+    await first.getByLabel('سعر العرض بالجنيه').fill('1400');
+    await first.getByLabel(/^السعر قبل العرض/).fill('1000');
+    await page.getByRole('button', { name: 'انشر', exact: true }).click();
+    await expect(first.getByText('لازم يكون أعلى من سعر العرض')).toBeVisible();
+    await first.getByLabel(/^السعر قبل العرض/).fill('1600');
+    await page.getByRole('button', { name: 'انشر', exact: true }).click();
+    await expect(page.getByRole('status').filter({ hasText: 'اتضاف' })).toBeVisible();
+    await expect(cards).toHaveCount(0);
+
+    // The same post again: the five that were not changed are recognised.
+    await page.getByLabel('البوست', { exact: true }).fill(HER_POST);
+    await page.getByRole('button', { name: 'اقرأ العروض' }).click();
+    await expect(page.getByText('فيه عرض بنفس السعر والتفاصيل')).toHaveCount(5);
+
+    await page.goto(`${ADMIN}/offers`);
+    const rows = page.getByRole('main').locator('li');
+    for (const [place, name] of HER_NAMES.entries()) await expect(rows.nth(place)).toContainText(name);
+    await page.goto('/');
+    await expect(page.getByRole('region', { name: 'عروض سخنة' })).toContainText(HER_NAMES[0]);
+  });
+
   test('changes the WhatsApp number and the words everywhere', async ({ browser }) => {
     const page = await as(browser, 'manager');
     await page.goto(`${ADMIN}/settings`);
@@ -467,7 +506,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
     const page = await as(browser, 'manager');
     await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
     const problems: string[] = [];
-    for (const path of ['', '/sold-out', '/today', '/away', '/more', '/products', '/products/peas', '/products/new', '/categories', '/categories/ready', '/offers', '/offers/new', '/reviews', '/reviews/new', '/settings']) {
+    for (const path of ['', '/sold-out', '/today', '/away', '/more', '/products', '/products/peas', '/products/new', '/categories', '/categories/ready', '/offers', '/offers/new', '/reviews', '/reviews/new', '/settings', '/quick']) {
       await page.goto(`${ADMIN}${path}`);
       await expect(page.getByRole('heading', { level: 1 }), path).toBeVisible();
       await page.waitForTimeout(250);

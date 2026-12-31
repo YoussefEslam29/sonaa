@@ -220,7 +220,7 @@
       "awayText": "Pause orders for some days",
       "awayOn": "Orders are paused until {date}",
       "more": "More",
-      "moreText": "Add a product or a category"
+      "moreText": "Add offers, a product or a category"
     },
     "soldOutPage": {
       "text": "Tap a dish when it runs out, and tap it again when it is back.",
@@ -325,6 +325,33 @@
       "nameEn": "English name",
       "contentsEn": "Details in English",
       "hidden": "Hidden"
+    },
+    "quick": {
+      "title": "Quick add",
+      "text": "Her post is read here. Clients see nothing before you press Publish.",
+      "post": "Her post",
+      "postHint": "Paste the whole post, with an empty line between one offer and the next.",
+      "read": "Read the offers",
+      "blank": "Empty offer",
+      "none": "No offer with a price in this text. You can add an empty one.",
+      "skipped": "This text did not become an offer:",
+      "card": "Offer {number}",
+      "remove": "Remove offer {number}",
+      "replace": "Reading again replaces what you changed in the offers. Continue?",
+      "replaceYes": "Yes, read again",
+      "publish": "Publish",
+      "publishing": "Publishing…",
+      "already": "An offer with this price and contents is already on the site.",
+      "tooLong": "The contents are longer than 300 letters.",
+      "tooMany": "12 offers at most at a time.",
+      "running": "Offers on the site",
+      "noRunning": "No offers right now.",
+      "until": "until {date}",
+      "stopped": "Stopped",
+      "stop": "Stop",
+      "stopName": "Stop {name}",
+      "restore": "Restore",
+      "restoreName": "Restore {name}"
     },
     "reviews": {
       "add": "Add a review",

@@ -20,6 +20,7 @@ async function Content() {
   return (
     <div className="space-y-3">
       <PageTop title={t('switches.more')} text={t('switches.moreText')} back={{ href: adminHref(), label: t('back') }} />
+      <Link href={adminHref('/quick')} className={button}>{t('quick.title')}</Link>
       <Link href={adminHref('/products/new')} className={button}>{t('products.add')}</Link>
       <Link href={adminHref('/categories/new')} className={button}>{t('categories.add')}</Link>
     </div>
