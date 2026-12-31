@@ -79,6 +79,16 @@ test.describe('signed out', () => {
     await expect(page).toHaveURL(new RegExp(`/en${ADMIN}$`));
   });
 
+  test('sharing to the site says nothing to a stranger', async ({ request }) => {
+    const shared = await request.get('/api/share?text=x', { maxRedirects: 0 });
+    expect(shared.status()).toBe(404);
+    expect(await shared.text()).not.toContain(ADMIN.slice(1));
+    const manifest = await (await request.get('/manifest.webmanifest')).text();
+    expect(manifest).toContain('"/api/share"');
+    expect(manifest).not.toContain(ADMIN.slice(1));
+    for (const size of [192, 512]) expect((await request.get(`/icons/icon-${size}.png`)).status()).toBe(200);
+  });
+
   test('nobody can make an account', async ({ request }) => {
     const account = { email: 'a@b.co', password: 'long enough 1', name: 'A', username: '01111111111' };
     const response = await request.post('/api/auth/sign-up/email', { data: account });
@@ -238,6 +248,13 @@ test.describe('her phone', () => {
     await fileBox(page).setInputFiles(await photo(page));
     await expect(page.getByText('الصورة متحملتش')).toBeVisible();
     await expect(page.getByLabel('اسم المنتج')).toHaveValue('كيكة');
+  });
+
+  test('a post shared from the phone lands in the box', async ({ browser }) => {
+    const page = await as(browser, 'owner');
+    await page.goto(`/api/share?text=${encodeURIComponent('كيلو كفتة ب ٤٠٠ ج')}`);
+    await expect(page).toHaveURL(new RegExp(`${ADMIN}/quick\\?text=`));
+    await expect(page.getByLabel('البوست', { exact: true })).toHaveValue('كيلو كفتة ب ٤٠٠ ج');
   });
 
   test('adds a deal by hand, stops it and puts it back, but cannot edit or delete', async ({ browser }) => {
