@@ -1,6 +1,6 @@
 # صُنّاع السعادة — Quick add for deals
 
-**Status:** design agreed in chat on 29 December 2026. Waiting for your read of this file. No code yet.
+**Status:** built on the branch quick-add. Not yet on the live site.  
 **What this file is:** one new dashboard screen that turns her post into deals on the site.
 **Goes with:** [idea.md](idea.md), [technical.md](technical.md), [HOME_UI.md](HOME_UI.md).
 

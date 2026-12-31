@@ -75,6 +75,10 @@ The `[locale]` folder holds the root layout (`src/app/[locale]/layout.tsx`), whi
 - The database accepts only photos and videos from her own Cloudinary account, or `/photos/...`. Photos are shrunk on the phone, then go straight to Cloudinary with a pass from `signUpload()`.
 - Without `MONGODB_URI` and `BETTER_AUTH_SECRET`, `/admin` says what is missing and the public site still works.
 
+### Quick add
+
+`/quick` under the dashboard address turns her post into deals: `features/deals/read-post.ts` (plain rules, one offer per block of text), `features/admin/quick-actions.ts` (all cards or none; either role may add, stop and restore). `/api/share` receives text shared from an Android phone and answers "not found" to anyone signed out; `app/manifest.ts` must never name the dashboard address. Icons are drawn by `npx tsx scripts/app-icons.ts`.
+
 ### The cart and the order
 
 - `src/features/cart`: the rules and the message are plain functions (`rules.ts`, `message.ts`). The cart and the client's details live only in the phone's `localStorage` (`store.ts`). The site never receives a name, a phone number or an address.

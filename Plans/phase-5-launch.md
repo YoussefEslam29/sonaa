@@ -25,3 +25,5 @@ Measured on 19 December 2026, on a simulated slow phone (slow 4G, processor 4 ti
 - [ ] One real order from a real phone, and one with 30 dishes
 - [ ] Her yes. Then remove the `X-Robots-Tag: noindex` header in `next.config.ts` and its test in `e2e/browse.spec.ts`
 - [ ] Sit with her once while she uses the three buttons
+- [ ] On the live site, sign in to the dashboard and upload one photo.
+- [ ] On an Android phone, add the site to the home screen, share a message from WhatsApp to it, and check that the quick add screen opens with the text.
